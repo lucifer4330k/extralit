@@ -12,10 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import os
+import warnings
 from typing import TYPE_CHECKING, Optional
-from uuid import uuid4
 
-from pydantic import PrivateAttr
+from pydantic import Field, PrivateAttr, field_validator
 from pydantic_settings import BaseSettings
 
 if TYPE_CHECKING:
@@ -41,12 +41,23 @@ class Settings(BaseSettings):
 
     """
 
-    secret_key: str = uuid4().hex
+    secret_key: str = Field(default="insecure-default-secret-key-32ch", min_length=32)
     algorithm: str = "HS256"
     token_expiration: int = 24 * 60 * 60  # 1 day
     oauth_cfg: str = ".oauth.yaml"
 
     _oauth_settings: Optional["OAuth2Settings"] = PrivateAttr(None)
+
+    @field_validator("secret_key", mode="after")
+    @classmethod
+    def validate_secret_key(cls, v: str) -> str:
+        if v == "insecure-default-secret-key-32ch":
+            warnings.warn(
+                "Using default insecure secret key. Please set EXTRALIT_AUTH_SECRET_KEY environment variable.",
+                UserWarning,
+                stacklevel=2,
+            )
+        return v
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
