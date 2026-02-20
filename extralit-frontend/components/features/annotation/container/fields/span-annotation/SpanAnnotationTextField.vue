@@ -32,7 +32,7 @@
         ]"
         ref="spanAnnotationField"
         :id="id"
-        v-html="fieldText"
+        v-html="sanitizedFieldText"
         tabindex="0"
         @mousedown="onMouseDown"
         @mouseup="onMouseUp"
@@ -92,6 +92,7 @@
 </template>
 
 <script>
+import DOMPurify from "dompurify";
 import { useSpanAnnotationTextFieldViewModel } from "./useSpanAnnotationTextFieldViewModel";
 export default {
   props: {
@@ -142,6 +143,9 @@ export default {
     },
     allowOverlapping() {
       return this.highlighting.config.allowOverlap;
+    },
+    sanitizedFieldText() {
+      return DOMPurify.sanitize(this.fieldText);
     },
   },
   watch: {
