@@ -178,10 +178,12 @@ async def upsert_suggestion(
 
     # NOTE: If there is already a suggestion for this record and question, we update it instead of creating a new one.
     # So we set the correct status code here.
-    if await Suggestion.get_by(db, record_id=record_id, question_id=suggestion_create.question_id):
+    suggestion = await datasets.upsert_suggestion(db, search_engine, record, question, suggestion_create)
+
+    if suggestion.inserted_at != suggestion.updated_at:
         response.status_code = status.HTTP_200_OK
 
-    return await datasets.upsert_suggestion(db, search_engine, record, question, suggestion_create)
+    return suggestion
 
 
 @router.delete(
