@@ -55,6 +55,11 @@ class Reindexer:
 
     @classmethod
     async def reindex_datasets(cls, db: AsyncSession, search_engine: SearchEngine) -> AsyncGenerator[Dataset, None]:
+        async def reindex_one(d: Dataset):
+            await search_engine.delete_index(d)
+            await search_engine.create_index(d)
+            return d
+
         @db_retry_policy
         async def _get_datasets_batch(offset: int = 0, limit: int = cls.YIELD_PER):
             """Get a batch of datasets with retry logic"""
@@ -81,9 +86,10 @@ class Reindexer:
                 if not datasets:
                     break
 
-                for dataset in datasets:
-                    await search_engine.delete_index(dataset)
-                    await search_engine.create_index(dataset)
+                tasks = [reindex_one(d) for d in datasets]
+                processed_datasets = await asyncio.gather(*tasks)
+
+                for dataset in processed_datasets:
                     yield dataset
 
                 offset += cls.YIELD_PER
