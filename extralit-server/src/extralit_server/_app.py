@@ -351,16 +351,6 @@ async def configure_database():
 
 
 async def configure_search_engine():
-    if settings.search_engine_is_elasticsearch:
-        # TODO: Move this to the search engine implementation module
-        logging.getLogger("elasticsearch").setLevel(logging.ERROR)
-        logging.getLogger("elastic_transport").setLevel(logging.ERROR)
-
-    elif settings.search_engine_is_opensearch:
-        # TODO: Move this to the search engine implementation module
-        logging.getLogger("opensearch").setLevel(logging.ERROR)
-        logging.getLogger("opensearch_transport").setLevel(logging.ERROR)
-
     @retry(stop=stop_after_delay(60), wait=wait_exponential(multiplier=1, min=1, max=60))
     async def ping_search_engine():
         async for search_engine in get_search_engine():

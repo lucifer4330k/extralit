@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import dataclasses
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -36,6 +37,8 @@ class OpenSearchEngine(BaseElasticAndOpenSearchEngine):
     config: dict[str, Any] = dataclasses.field(default_factory=dict)
 
     def __post_init__(self):
+        logging.getLogger("opensearch").setLevel(logging.ERROR)
+        logging.getLogger("opensearch_transport").setLevel(logging.ERROR)
         self.client = AsyncOpenSearch(**self.config)
 
     @classmethod
@@ -156,3 +159,7 @@ class OpenSearchEngine(BaseElasticAndOpenSearchEngine):
 
         for error in errors:
             self._LOGGER.error(f"Error in bulk operation: {error}")
+
+    async def get_all_index_names(self) -> list[str]:
+        indices = await self.client.indices.get_alias(index="*")
+        return list(indices)
