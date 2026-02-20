@@ -9,10 +9,14 @@
     <ul class="sort-categories__list">
       <template v-for="group in filteredGroups">
         <span class="sort-categories__group" :key="group" v-text="$t(`sorting.${group}`)" />
-        <li v-for="category in getCategoriesByGroup(group)" :key="category.id" :title="category.tooltip">
-          <BaseButton :disabled="!category.canSort" @on-click="includeCategory(category)" class="sort-categories__item"
-            ><span>{{ category.title }}</span></BaseButton
+        <li v-for="category in groupedCategories[group]" :key="category.id" :title="category.tooltip">
+          <BaseButton
+            :disabled="!category.canSort"
+            @on-click="includeCategory(category)"
+            class="sort-categories__item"
           >
+            <span>{{ category.title }}</span>
+          </BaseButton>
         </li>
       </template>
     </ul>
@@ -36,19 +40,25 @@ export default {
       return [...new Set(this.categories.map((cat) => cat.group))];
     },
     categoriesFilteredBySearchText() {
-      return this.categories.filter((cat) => cat.title.toLowerCase().includes(this.searchText.toLowerCase()));
+      const searchText = this.searchText.toLowerCase();
+      return this.categories.filter((cat) => cat.title.toLowerCase().includes(searchText));
+    },
+    groupedCategories() {
+      return this.categoriesFilteredBySearchText.reduce((acc, cat) => {
+        if (!acc[cat.group]) {
+          acc[cat.group] = [];
+        }
+        acc[cat.group].push(cat);
+        return acc;
+      }, {});
     },
     filteredGroups() {
-      const groups = this.categoriesFilteredBySearchText.map((cat) => cat.group);
-      return this.groups.filter((group) => groups.includes(group));
+      return this.groups.filter((group) => !!this.groupedCategories[group]);
     },
   },
   methods: {
     includeCategory(category) {
       this.$emit("include-category", category);
-    },
-    getCategoriesByGroup(group) {
-      return this.categoriesFilteredBySearchText.filter((cat) => cat.group === group);
     },
   },
 };
