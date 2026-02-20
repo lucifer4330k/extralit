@@ -16,19 +16,13 @@
       <RenderTable v-if="useTable && isValidTableJSON" :tableJSON="JSON.parse(fieldText)" />
       <MarkdownRenderer v-else-if="useMarkdown" :markdown="fieldText" />
       <Sandbox v-else-if="isHTML" :content="fieldText" />
-      <div :class="classes" v-else v-html="fieldText" />
-      <template>
-        <style :key="id" scoped>
-          ::highlight(search-text-highlight-{{id}}) {
-            color: #ff675f;
-          }
-        </style>
-      </template>
+      <div :class="classes" v-else v-html="sanitizedFieldText" />
     </div>
   </div>
 </template>
 
 <script>
+import DOMPurify from "dompurify";
 import { useTextFieldViewModel } from "./useTextFieldViewModel";
 import { isValidJSON } from "@/components/base/base-render-table/tableUtils";
 export default {
@@ -71,6 +65,28 @@ export default {
     isHTML() {
       return /<([A-Za-z][A-Za-z0-9]*)\b[^>]*>(.*?)<\/\1>/.test(this.fieldText);
     },
+    sanitizedFieldText() {
+      return DOMPurify.sanitize(this.fieldText);
+    },
+  },
+  mounted() {
+    const styleId = `highlight-style-${this.id}`;
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        ::highlight(search-text-highlight-${this.id}) {
+          color: #ff675f;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+  },
+  beforeDestroy() {
+    const style = document.getElementById(`highlight-style-${this.id}`);
+    if (style) {
+      style.remove();
+    }
   },
   setup(props) {
     return useTextFieldViewModel(props);
