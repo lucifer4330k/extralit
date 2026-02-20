@@ -20,7 +20,7 @@
               :group="{ name: 'fields' }" ghost-class="config-form__ghost" :disabled="isFocused">
               <transition-group class="config-form__draggable-area-wrapper" type="transition" :css="false">
                 <DatasetConfigurationField
-                  v-for="field in dataset.selectedSubset.fields.filter((f) => f.name !== dataset.mappings.external_id)"
+                  v-for="field in visibleFields"
                   :key="field.name" :field="field" :available-types="availableFieldTypes.filter((a) => a.value === 'no mapping' || a.value === field.originalType.value)
                     " @is-focused="isFocused = $event" />
               </transition-group>
@@ -144,6 +144,11 @@ export default {
     // Get column names for compatibility checking
     columnNames() {
       return this.dataset.selectedSubset.fields.map(f => f.name);
+    },
+    visibleFields() {
+      return this.dataset.selectedSubset.fields.filter(
+        (f) => f.name !== this.dataset.mappings.external_id
+      );
     },
   },
   methods: {
