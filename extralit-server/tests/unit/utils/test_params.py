@@ -18,7 +18,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
-from extralit_server.utils import parse_query_param
+from extralit_server.utils.params import parse_query_param
 
 
 @pytest.mark.parametrize(
