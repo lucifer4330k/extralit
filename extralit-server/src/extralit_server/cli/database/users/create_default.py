@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import asyncio
+import secrets
 
 import typer
 
@@ -71,6 +72,10 @@ def create_default(
     password: str = typer.Option(default=DEFAULT_PASSWORD, help="Password for the user."),
     quiet: bool = typer.Option(is_flag=True, default=False, help="Run without output."),
 ):
+    if api_key is None:
+        api_key = secrets.token_urlsafe(16)
+    if password is None:
+        password = secrets.token_urlsafe(16)
     asyncio.run(_create_default(api_key, password, quiet))
 
 

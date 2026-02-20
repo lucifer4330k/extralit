@@ -41,7 +41,7 @@ def elasticsearch_config():
     return {"hosts": settings.elasticsearch}
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def opensearch(elasticsearch_config: dict) -> Generator[OpenSearch, None, None]:
     client = OpenSearch(**elasticsearch_config)
     yield client
@@ -129,12 +129,13 @@ def test_telemetry(mocker: "MockerFixture") -> "TelemetryClient":
 
 @pytest_asyncio.fixture(scope="function")
 async def extralit_user() -> Generator[User, None, None]:
+    api_key = DEFAULT_API_KEY or "extralit.apikey"
     user = await UserFactory.create(
         first_name="Extralit",
         username="extralit",
         role=UserRole.admin,  # Force to use an admin user
         password_hash="$2y$05$eaw.j2Kaw8s8vpscVIZMfuqSIX3OLmxA21WjtWicDdn0losQ91Hw.",
-        api_key=DEFAULT_API_KEY,
+        api_key=api_key,
         workspaces=[Workspace(name="extralit")],
     )
     yield user

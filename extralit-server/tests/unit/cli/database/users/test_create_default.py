@@ -13,6 +13,7 @@
 # limitations under the License.
 from typing import TYPE_CHECKING
 
+import re
 from extralit_server.constants import DEFAULT_API_KEY, DEFAULT_PASSWORD, DEFAULT_USERNAME
 from extralit_server.contexts import accounts
 from extralit_server.models import User, UserRole
@@ -34,8 +35,28 @@ def test_create_default(sync_db: "Session", cli_runner: "CliRunner", cli: "Typer
     default_user = sync_db.query(User).filter_by(username=DEFAULT_USERNAME).first()
     assert default_user
     assert default_user.role == UserRole.owner
-    assert default_user.api_key == DEFAULT_API_KEY
-    assert accounts.verify_password(DEFAULT_PASSWORD, default_user.password_hash)
+
+    # Since DEFAULT_API_KEY and DEFAULT_PASSWORD are None by default, we expect generated values.
+    # We extract them from the output to verify.
+
+    # Extract API Key
+    api_key_match = re.search(r"api_key:\s+'([^']+)'", result.output)
+    if DEFAULT_API_KEY:
+        assert default_user.api_key == DEFAULT_API_KEY
+    else:
+        assert api_key_match
+        api_key = api_key_match.group(1)
+        assert default_user.api_key == api_key
+
+    # Extract Password
+    password_match = re.search(r"password:\s+'([^']+)'", result.output)
+    if DEFAULT_PASSWORD:
+        assert accounts.verify_password(DEFAULT_PASSWORD, default_user.password_hash)
+    else:
+        assert password_match
+        password = password_match.group(1)
+        assert accounts.verify_password(password, default_user.password_hash)
+
     assert [ws.name for ws in default_user.workspaces] == [DEFAULT_USERNAME]
 
 
