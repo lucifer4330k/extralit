@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import asyncio
 from typing import Annotated
 from uuid import UUID
 
@@ -316,9 +317,18 @@ async def workspace_doctor(
         if datasets:
             async with get_search_engine() as search_engine:
                 missing_indexes = []
+
+                # Create coroutines for concurrent execution
+                tasks = []
                 for dataset in datasets:
                     index_name = f"ex.{dataset.id}"
-                    index_exists = await search_engine._index_exists_request(index_name)
+                    tasks.append(search_engine._index_exists_request(index_name))
+
+                # Execute all index existence checks concurrently
+                results = await asyncio.gather(*tasks)
+
+                # Process results maintaining order
+                for dataset, index_exists in zip(datasets, results, strict=True):
                     if not index_exists:
                         missing_indexes.append(dataset.name)
 
@@ -361,8 +371,6 @@ async def workspace_doctor(
 
     # Check 5: Database connections health with autofix
     try:
-        import asyncio
-
         from sqlalchemy import text
         from sqlalchemy.exc import SQLAlchemyError
 
