@@ -143,7 +143,7 @@ class Settings(BaseSettings):
     elasticsearch: str = "http://localhost:9200"
     elasticsearch_ssl_verify: bool = True
     elasticsearch_ca_path: str | None = None
-    cors_origins: list[str] = ["*"]
+    cors_origins: list[str] = []
 
     redis_url: str = "redis://localhost:6379/0"
     redis_use_cluster: bool = False
