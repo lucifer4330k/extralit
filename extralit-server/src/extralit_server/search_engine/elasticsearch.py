@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import dataclasses
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -44,6 +45,8 @@ class ElasticSearchEngine(BaseElasticAndOpenSearchEngine):
     config: dict[str, Any] = dataclasses.field(default_factory=dict)
 
     def __post_init__(self):
+        logging.getLogger("elasticsearch").setLevel(logging.ERROR)
+        logging.getLogger("elastic_transport").setLevel(logging.ERROR)
         self.client = AsyncElasticsearch(**self.config)
 
     @classmethod
