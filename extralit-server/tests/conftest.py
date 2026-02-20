@@ -102,10 +102,13 @@ def sync_db(sync_connection: "Connection") -> Generator["Session", None, None]:
 
 @pytest.fixture(autouse=True)
 def empty_job_queues():
-    queues = Queue.all(connection=REDIS_CONNECTION)
+    try:
+        queues = Queue.all(connection=REDIS_CONNECTION)
 
-    for queue in queues:
-        queue.empty()
+        for queue in queues:
+            queue.empty()
+    except Exception:
+        pass
 
     yield
 

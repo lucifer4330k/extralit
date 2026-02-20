@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
+
 API_KEY_HEADER_NAME = "X-Extralit-Api-Key"
 WORKSPACE_HEADER_NAME = "X-Extralit-Workspace"
 
@@ -21,9 +23,9 @@ DATABASE_POSTGRESQL = "postgresql"
 SEARCH_ENGINE_ELASTICSEARCH = "elasticsearch"
 SEARCH_ENGINE_OPENSEARCH = "opensearch"
 
-DEFAULT_USERNAME = "extralit"
-DEFAULT_PASSWORD = "12345678"
-DEFAULT_API_KEY = "extralit.apikey"
+DEFAULT_USERNAME = os.getenv("EXTRALIT_DEFAULT_USERNAME", "extralit")
+DEFAULT_PASSWORD = os.getenv("EXTRALIT_DEFAULT_PASSWORD")
+DEFAULT_API_KEY = os.getenv("EXTRALIT_DEFAULT_API_KEY")
 
 DEFAULT_DATABASE_SQLITE_TIMEOUT = 5
 

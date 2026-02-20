@@ -328,7 +328,22 @@ async def _create_oauth_allowed_workspaces(db: AsyncSession):
 
 async def _show_default_user_warning(db: AsyncSession):
     def _user_has_default_credentials(user: User):
-        return user.api_key == DEFAULT_API_KEY or accounts.verify_password(DEFAULT_PASSWORD, user.password_hash)
+        # We also check for the hardcoded legacy default credentials to warn users who haven't changed them yet
+        legacy_password = "12345678"
+        legacy_api_key = "extralit.apikey"
+
+        has_legacy_api_key = user.api_key == legacy_api_key
+        has_legacy_password = accounts.verify_password(legacy_password, user.password_hash)
+
+        has_env_api_key = False
+        if DEFAULT_API_KEY:
+            has_env_api_key = user.api_key == DEFAULT_API_KEY
+
+        has_env_password = False
+        if DEFAULT_PASSWORD:
+            has_env_password = accounts.verify_password(DEFAULT_PASSWORD, user.password_hash)
+
+        return has_legacy_api_key or has_legacy_password or has_env_api_key or has_env_password
 
     default_user = await User.get_by(db, username=DEFAULT_USERNAME)
     if default_user and _user_has_default_credentials(default_user):
